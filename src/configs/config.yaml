@@ -1,5 +1,5 @@
 app:
-  embedding_model: sentence-transformers/all-MiniLM-L6-v2
+  embedding_model: text-embedding-v2
   vector_store: chroma
   collection_name: rag_docs
   persist_dir: storage/vectorstores/chroma
@@ -8,4 +8,25 @@ app:
 api:
   host: 0.0.0.0
   port: 8000
+
+models:
+  embedding:
+    provider: env   # env|hf|dashscope
+    hf_model: D:\\AI\\model\\text2vec-base-chinese
+    dashscope_model: text-embedding-v2
+    batch_size:
+      hf: 32
+      dashscope: 10
+  llm:
+    provider: env   # env|openai|dashscope|hf
+    openai:
+      model: gpt-4o-mini
+    dashscope:
+      model: qwen-max
+    hf:
+      model: Qwen/Qwen2-7B-Instruct
+      tokenizer: Qwen/Qwen2-7B-Instruct
+      device_map: auto
+      max_new_tokens: 1024
+      temperature: 0.0
 

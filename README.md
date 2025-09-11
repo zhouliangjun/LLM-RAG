@@ -65,6 +65,47 @@ uvicorn src.api.server:app --reload --host 0.0.0.0 --port 8000
 { "question": "介绍一下本项目", "top_k": 4 }
 ```
 
+6. 启动 Streamlit 聊天界面
+
+```bash
+streamlit run src/api/streamlit_app.py
+```
+
+侧边栏可设置数据目录、向量持久化目录、Top-K，并支持重建索引。
+
+热重载：已在 `.streamlit/config.toml` 启用 `runOnSave`，保存代码将自动刷新；若监听不稳定，可安装 `watchdog`（已在 requirements）。
+
+## 操作步骤（工程化脚本）
+
+- 构建索引并持久化（等同 Notebook 的读取/切分/建索引/保存）
+```bash
+python -m src.indexing.build_index --data_dir data/raw --persist_dir doc_emb
+```
+
+- 从持久化加载索引并查询
+```bash
+python -m src.retrieval.load_and_query --persist_dir doc_emb --question "不耐疲劳，口燥、咽干可能是哪些证候？" --top_k 5
+```
+
+- 追踪检索片段（打印召回的每个 chunk 内容）
+```bash
+python -m src.retrieval.track_contexts --persist_dir doc_emb --question "不耐疲劳，口燥、咽干可能是哪些证候？" --top_k 5
+```
+
+- 使用 Refine 合成器与相似度阈值后处理链
+```bash
+python -m src.retrieval.refine_chain --data_dir data/raw --similarity_top_k 5 --cutoff 0.6
+```
+
+- 中文 Prompt 模板替换（需本地/远程 HuggingFace 模型）
+```bash
+python -m src.retrieval.zh_prompts --persist_dir doc_emb --hf_tokenizer <你的tokenizer名或本地路径> --hf_model <你的模型名或本地路径>
+```
+
+环境与密钥说明：
+- 若使用 DashScope（如 `refine_chain` 等脚本内通过 `configure_llm_and_embedding` 配置），在 `.env` 中设置 `DASHSCOPE_API_KEY`。
+- 中文 Prompt 示例使用 HuggingFace LLM；默认嵌入模型为 HuggingFace，可按需在 `.env` 或代码中替换。
+
 ## 实现说明
 
 - 向量化：默认使用 HuggingFace 模型 `sentence-transformers/all-MiniLM-L6-v2`

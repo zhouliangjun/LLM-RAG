@@ -9,3 +9,10 @@ httpx
 tqdm
 numpy
 
+# DashScope + LlamaIndex 适配
+llama-index-llms-dashscope
+llama-index-embeddings-dashscope
+dashscope
+streamlit
+watchdog
+
